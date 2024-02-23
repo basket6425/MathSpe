@@ -1,0 +1,50 @@
+body {
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  width: 100%;
+  background-color: #f0f0f0;
+}
+
+.title, .experiment {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.text {
+  width: 60%;
+  margin: 0 auto;
+  background-color: #fff;
+}
+
+h1, h2, h3 {
+  color: #333;
+}
+
+input[type="text"] {
+  padding: 10px;
+  margin: 10px 0;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: dodgerblue;
+}
+
+#outputDiv {
+  margin-top: 20px;
+  padding: 10px;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  font-size: 18px;
+  background-color: #f9f9f9;
+}
