@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Normalized Floating-Point Binary Converter</title>
-    </head>
-    <body>
-        <h2>Normalized Floating-Point Binary Converter</h2>
-        <form id="converterForm">
-            <label for="decimalInput">Enter a decimal number:</label>
-            <input type="number" step="0.1" id="decimalInput">
-            <button type="button" onclick="convert()">Convert</button>
-        </form>
-        <div id="result"></div>
-
-        <script src="script.js"></script>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratoire 1</title>
+</head>
+<body>
+    <h1>Laboratoire 1</h1>
+    <label for="numberInput">Entrez la valeur X :</label>
+    <input type="number" id="numberInput" step="any">
+    <label for="bitsInput">Nombre de bits pour le flottant :</label>
+    <input type="number" id="bitsInput" min="1" value="32">
+    <button onclick="convertInputToBinary()">Convertir</button>
+    <br>
+    <div id="outputTable"></div>
+    <br>
+    <div id="outputFloat"></div>
+    <script src="script.js"></script>
+</body>
 </html>
