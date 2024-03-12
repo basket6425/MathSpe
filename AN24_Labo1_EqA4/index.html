@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,15 +7,20 @@
 </head>
 <body>
     <h1>Laboratoire 1</h1>
-    <label for="numberInput">Entrez la valeur X :</label>
-    <input type="number" id="numberInput" step="any">
+    <label for="number1Input">Entrez la valeur X :</label>
+    <input type="number" id="number1Input" step="any">
+    <label for="number2Input">Entrez la valeur Y :</label>
+    <input type="number" id="number2Input" step="any">
     <label for="bitsInput">Nombre de bits pour le flottant :</label>
     <input type="number" id="bitsInput" min="1" value="32">
     <button onclick="convertInputToBinary()">Convertir</button>
+    <button onclick="add()">Additionner</button>
     <br>
     <div id="outputTable"></div>
     <br>
     <div id="outputFloat"></div>
+    <br>
+    <div id="outputAdd"></div>
     <script src="script.js"></script>
 </body>
 </html>
