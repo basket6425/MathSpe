@@ -117,221 +117,106 @@ function convertInputToBinary() {
   displayBinaryResult(binaryResult1, binaryResult2);
 }
 
-function binaryMax(a, b) 
-{
-    // Vérification de la longueur des chaînes de caractères
-    if (a.length != b.length) {
-        return a.length > b.length ? a : b;
+// Function to perform two's complement for binary string
+function twosComplement(binaryString) {
+    let inverted = '';
+    for (let i = 0; i < binaryString.length; i++) {
+        inverted += binaryString[i] === '0' ? '1' : '0';
     }
-    
-    // Comparaison bit à bit
-    for (let i = 0; i < a.length; i++) {
-        if (a[i] == b[i]) {
-        continue;
-        }
-        
-        return a[i] > b[i] ? a : b;
-    }
-    
-    // Si les deux nombres sont égaux, retourner l'un des deux
-    return a;
-}
-
-function binaryAddition(a, b) 
-{
     let result = '';
-    let carry = 0;
-    
-    // On complète les deux chaînes avec des zéros pour qu'elles aient la même longueur
-    const maxLength = Math.max(a.length, b.length);
-    a = a.padStart(maxLength, '0');
-    b = b.padStart(maxLength, '0');
-  
-    // On parcourt les chiffres de droite à gauche et on ajoute les chiffres avec la retenue
-    for (let i = maxLength - 1; i >= 0; i--) {
-      const sum = parseInt(a[i]) + parseInt(b[i]) + carry;
-      result = (sum % 2).toString() + result;
-      carry = Math.floor(sum / 2);
+    let carry = 1;
+    for (let i = binaryString.length - 1; i >= 0; i--) {
+        let bit = inverted[i] === '1' ? 0 : 1;
+        bit += carry;
+        result = (bit % 2) + result;
+        carry = bit > 1 ? 1 : 0;
     }
-  
-    // Si on a une retenue à la fin, on l'ajoute au résultat
-    if (carry > 0) 
-    {
-        result = carry.toString() + result;
-    }
-    
-    return result;
+    return carry === 1 ? '1' + result : result;
 }
 
-function complement2(binary) 
-{
-    // On commence par inverser tous les bits
-    let inverted = "";
-    for (let i = 0; i < binary.length; i++) 
-    {
-        if (binary[i] == "0") 
-        {
-        inverted += "1";
-        } 
-        else if (binary[i] == "1") 
-        {
-        inverted += "0";
+function add() {
+    const inputValue1 = parseFloat(document.getElementById("number1Input").value);
+    const inputValue2 = parseFloat(document.getElementById("number2Input").value);
+    const totalBits = parseInt(document.getElementById("bitsInput").value);
+
+    // Calculate the length for exponent and mantissa
+    const length = calculateNbBitsForExponentAndMantissa(totalBits);
+
+    // Convert input values to binary representation
+    const nb1 = convertToBinary(inputValue1, totalBits);
+    const nb2 = convertToBinary(inputValue2, totalBits);
+
+    // Extract components of floating point numbers
+    const sign1 = nb1.sign;
+    const sign2 = nb2.sign;
+    const exponent1 = nb1.exponent;
+    const exponent2 = nb2.exponent;
+    let mantissa1 = nb1.mantissa;
+    let mantissa2 = nb2.mantissa;
+
+    // Check if numbers are zero  [MARCHE PAS]
+    if (exponent1 === "0".repeat(length.bitsForExponent) && mantissa1 === "0".repeat(length.bitsForMantissa)) {
+        return nb2;
+    }
+    if (exponent2 === "0".repeat(length.bitsForExponent) && mantissa2 === "0".repeat(length.bitsForMantissa)) {
+        return nb1;
+    }
+
+    // Determine the larger exponent among the two numbers
+    let largerExponent = parseInt(exponent1, 2) >= parseInt(exponent2, 2) ? exponent1 : exponent2;
+    let smallerExponent = largerExponent === exponent1 ? exponent2 : exponent1;
+
+    //[MARCHE PAS] Adjust the mantissa of the number with the smaller exponent
+    let adjustedMantissa1 = mantissa1;
+    let adjustedMantissa2 = mantissa2;
+    while (largerExponent !== smallerExponent) {
+        if (largerExponent === exponent1) {
+            adjustedMantissa2 = "0" + adjustedMantissa2;
+            smallerExponent = (parseInt(smallerExponent, 2) + 1).toString(2).padStart(length.bitsForExponent, "0");
+        } else {
+            adjustedMantissa1 = "0" + adjustedMantissa1;
+            largerExponent = (parseInt(largerExponent, 2) + 1).toString(2).padStart(length.bitsForExponent, "0");
         }
     }
 
-    // ajout un pour finir le complement a 2
-    return binaryAddition(inverted, '1');
-}
+    // Handle negative mantissas with two's complement
+    if (sign1 === '1') {
+        adjustedMantissa1 = twosComplement(adjustedMantissa1);
+    }
+    if (sign2 === '1') {
+        adjustedMantissa2 = twosComplement(adjustedMantissa2);
+    }
 
-function add()
-{
-  const inputValue1 = parseFloat(document.getElementById("number1Input").value);
-  const inputValue2 = parseFloat(document.getElementById("number2Input").value);
-  const totalBits = parseInt(document.getElementById("bitsInput").value);
+    // Add the adjusted mantissas
+    let carry = 0;
+    let sum = "";
+    for (let i = adjustedMantissa1.length - 1; i >= 0; i--) {
+        const bit1 = parseInt(adjustedMantissa1[i]);
+        const bit2 = parseInt(adjustedMantissa2[i]);
+        const bitSum = bit1 + bit2 + carry;
+        sum = (bitSum % 2) + sum;
+        carry = bitSum >= 2 ? 1 : 0;
+    }
 
-  const length = calculateNbBitsForExponentAndMantissa(totalBits)
+    // Normalize the result if necessary
+    if (carry === 1) {
+        sum = "1" + sum;
+        largerExponent = (parseInt(largerExponent, 2) + 1).toString(2).padStart(length.bitsForExponent, "0");
+    }
 
-  //Coversion des 2 nombres
-  const nb1 = convertToBinary(inputValue1, totalBits);
-  const nb2 = convertToBinary(inputValue2, totalBits);
+    // Construct the result
+    const resultSign = sum[0] === '1' ? '1' : '0'; //FAUX
+    const resultExponent = largerExponent;
+    const resultMantissa = sum;
 
-  // Extraction des exposants
-  let exA = nb1.exponent;
-  let exB = nb2.exponent
-  
-  // Extraction des mantisses
-  let mantisseA = nb1.mantissa;
-  let mantisseB = nb2.mantissa;
+    // Construct the final result
+    const result = resultSign + resultExponent + resultMantissa;
 
-  // Extraction des signes
-  let signA = nb1.sign;
-  let signB = nb2.sign;
-  
-  // Recuperation du plus grand exposants
-  let maxEx = binaryMax(exA, exB);
-  let maxMant = "";
-  let maxSign = "";
-  
-  let minEx = "";
-  let minMant = "";
-  let minSign = "";
-  
-  // Attribution du min et du max
-  if(maxEx == exA)
-  {
-      maxMant = mantisseA;
-      maxSign = signA;
-      
-      minEx = exB;
-      minMant = mantisseB;
-      minSign = signB;
-  }
-  else
-  {        
-      maxMant = mantisseB;
-      maxSign = signB;
+    // Update HTML output
+    let outputA = "<table border='1'><tr><th>Signe</th><th>Exposant</th><th>Mantisse</th><th>Nombre binaire</th></tr>";
+    outputA += "<tr><td>" + resultSign + "</td><td>" + resultExponent + "</td><td>" + resultMantissa + "</td><td>" + result + "</td></tr>";
+    outputA += "</table>";
+    document.getElementById("outputAdd").innerHTML = outputA;
 
-      minEx = exA;
-      minMant = mantisseA;
-      minSign = signA;
-  }
-  
-  // Égalisation des exposants
-  while(maxEx != minEx)
-  {
-      minEx = binaryAddition(minEx, '1');
-      
-      minMant = "0" + minMant;
-  }
-  
-  // Resize de la mantisse
-  let newMinMant = minMant.substring(0, length.bitsForMantissa + 1);
-
-  // arrondit la mantisse si nécessaire
-  if (minMant[length.bitsForMantissa + 1] == "1") 
-  {
-      let next = length.bitsForMantissa;
-      while (newMinMant[next] == "1") 
-      {
-          next--;
-      }
-      
-      newMinMant = (newMinMant.substring(0, next) + "1").padEnd(length.bitsForMantissa, '0');
-  }
-
-  let finMantisse = "";
-
-  // Si même signe, addition simple
-  if(signA == signB)
-  {
-      finMantisse = binaryAddition(maxMant, newMinMant);
-      
-      finMantisse = finMantisse.substring(1);
-      
-      if(finMantisse.length != length.bitsForMantissa)
-      {
-          let dif = finMantisse.length - length.bitsForMantissa;           
-
-          for (let i = 0; i < dif; i++) 
-          {
-              maxEx = binaryAddition(maxEx, '1');    
-          }
-          
-          finMantisse = finMantisse.substring(0, length.bitsForMantissa);
-      }
-  }
-  else // Sinon, complement à 2 du plus petit des deux chiffres
-  {
-      let comp2 = complement2(newMinMant);
-
-      finMantisse = binaryAddition(maxMant, comp2);
-
-      if(finMantisse.length > maxMant.length)
-      {
-          finMantisse = finMantisse.substring(1);
-      }
-
-      let ex = parseInt(maxEx, 2);
-
-      while(finMantisse[0] != 1 && finMantisse.length > 0)
-      {
-          ex--;
-
-          finMantisse = finMantisse.substring(1);
-      }
-
-      // Permet de definir si c'est 0
-      if(finMantisse.length == 0 && maxEx == minEx)
-      {
-          maxEx = "0".padEnd(length.bitsForExponent, '0');
-          finMantisse = "0".padEnd(length.bitsForMantissa, '0');
-      }
-      else
-      {
-          maxEx = ex.toString(2).padStart(length.bitsForExponent, '0');
-          finMantisse = finMantisse.substring(1).padEnd(length.bitsForMantissa, '0');
-      }    
-  }
-
-  let finalFloatArray = new Array(totalBits).fill(0);
-
-  finalFloatArray[0] = maxSign;
-
-  // ajoute la mantisse au tableau binaire
-  for (let i = 0; i < length.bitsForMantissa; i++) 
-  {
-      finalFloatArray[1 + length.bitsForExponent + i] = finMantisse[i];
-  }
-  
-  // ajoute l'exposant au tableau binaire
-  for (let i = 0; i < length.bitsForExponent; i++) 
-  {
-      finalFloatArray[1 + i] = maxEx[i];
-  }
-
-  bias = Math.pow(2, length.bitsForExponent-1)-1;
-  let strFinal = finalFloatArray.join(' ')
-  let finalFloat = decode(strFinal, bias)
-
-  document.getElementById("outputAdd").innerText = "Résultat : " + finalFloat;
+    return result;
 }
