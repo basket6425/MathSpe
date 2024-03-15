@@ -118,20 +118,22 @@ function convertInputToBinary() {
 }
 
 // Function to perform two's complement for binary string
-function twosComplement(binaryString) {
-    let inverted = '';
-    for (let i = 0; i < binaryString.length; i++) {
-        inverted += binaryString[i] === '0' ? '1' : '0';
+function twosComplement(mantissa) {
+    //invert
+    let invertedMantissa = "";
+    for (let i = 0; i < mantissa.length; i++) {
+        invertedMantissa += (mantissa[i] === "0") ? "1" : "0";
     }
-    let result = '';
+
+    // Add 1 to the inverted bits
+    let result = "";
     let carry = 1;
-    for (let i = binaryString.length - 1; i >= 0; i--) {
-        let bit = inverted[i] === '1' ? 0 : 1;
-        bit += carry;
-        result = (bit % 2) + result;
-        carry = bit > 1 ? 1 : 0;
+    for (let i = invertedMantissa.length - 1; i >= 0; i--) {
+        let sum = parseInt(invertedMantissa[i]) + carry;
+        result = (sum % 2) + result;
+        carry = Math.floor(sum / 2);
     }
-    return carry === 1 ? '1' + result : result;
+    return result;
 }
 
 function add() {
@@ -146,75 +148,86 @@ function add() {
     const nb1 = convertToBinary(inputValue1, totalBits);
     const nb2 = convertToBinary(inputValue2, totalBits);
 
-    // Extract components of floating point numbers
-    const sign1 = nb1.sign;
-    const sign2 = nb2.sign;
-    const exponent1 = nb1.exponent;
-    const exponent2 = nb2.exponent;
-    let mantissa1 = nb1.mantissa;
-    let mantissa2 = nb2.mantissa;
-
-    // Check if numbers are zero  [MARCHE PAS]
-    if (exponent1 === "0".repeat(length.bitsForExponent) && mantissa1 === "0".repeat(length.bitsForMantissa)) {
+    // Check if nb1 or nb2 is equal to 0
+    if (inputValue1 === 0){
+        console.log("nb1 is equal to 0");
         return nb2;
     }
-    if (exponent2 === "0".repeat(length.bitsForExponent) && mantissa2 === "0".repeat(length.bitsForMantissa)) {
+    else if (inputValue2 === 0){
+        console.log("nb2 is equal to 0");
         return nb1;
     }
 
     // Determine the larger exponent among the two numbers
-    let largerExponent = parseInt(exponent1, 2) >= parseInt(exponent2, 2) ? exponent1 : exponent2;
-    let smallerExponent = largerExponent === exponent1 ? exponent2 : exponent1;
+    let largerExponent = parseInt(nb1.exponent, 2) >= parseInt(nb2.exponent, 2) ? nb1.exponent : nb2.exponent;
+    let smallerExponent = largerExponent === nb1.exponent ? nb2.exponent : nb1.exponent;
 
-    //[MARCHE PAS] Adjust the mantissa of the number with the smaller exponent
-    let adjustedMantissa1 = mantissa1;
-    let adjustedMantissa2 = mantissa2;
-    while (largerExponent !== smallerExponent) {
-        if (largerExponent === exponent1) {
-            adjustedMantissa2 = "0" + adjustedMantissa2;
-            smallerExponent = (parseInt(smallerExponent, 2) + 1).toString(2).padStart(length.bitsForExponent, "0");
-        } else {
-            adjustedMantissa1 = "0" + adjustedMantissa1;
-            largerExponent = (parseInt(largerExponent, 2) + 1).toString(2).padStart(length.bitsForExponent, "0");
+    console.log("START\nNB1 : " + nb1.sign + " " + nb1.exponent + " " + nb1.mantissa + "\nNB2 : " + nb2.sign + " " + nb2.exponent + " " + nb2.mantissa + "\n---------");
+
+    //shift
+    if (largerExponent === nb1.exponent){
+        while (largerExponent !== smallerExponent){
+            nb2.mantissa = "0" + nb2.mantissa;
+            smallerExponent = (parseInt(smallerExponent, 2) + 1).toString(2).padStart(nb1.exponent.length, "0");
+            nb2.mantissa = nb2.mantissa.slice(0, -1);
         }
+        nb2.exponent = smallerExponent;
+    } else {
+        while (largerExponent !== smallerExponent){
+            nb1.mantissa = "0" + nb1.mantissa;
+            smallerExponent = (parseInt(smallerExponent, 2) + 1).toString(2).padStart(nb1.exponent.length, "0");
+            nb1.mantissa = nb1.mantissa.slice(0, -1);
+        }
+        nb1.exponent = smallerExponent;
     }
+
+    console.log("AFTER 2 SHIFT\nNB1 : " + nb1.sign + " " + nb1.exponent + " " + nb1.mantissa + "\nNB2 : " + nb2.sign + " " + nb2.exponent + " " + nb2.mantissa + "\n---------");
 
     // Handle negative mantissas with two's complement
-    if (sign1 === '1') {
-        adjustedMantissa1 = twosComplement(adjustedMantissa1);
+    if (nb1.sign == 1){
+        nb1.sign = "0";
+        nb1.mantissa = twosComplement(nb1.mantissa);
     }
-    if (sign2 === '1') {
-        adjustedMantissa2 = twosComplement(adjustedMantissa2);
+    if (nb2.sign == 1){
+        nb2.sign = "0";
+        nb2.mantissa = twosComplement(nb2.mantissa);
     }
 
-    // Add the adjusted mantissas
+    console.log("AFTER 2 COMPLEMENT\nNB1 : " + nb1.sign + " " + nb1.exponent + " " + nb1.mantissa + "\nNB2 : " + nb2.sign + " " + nb2.exponent + " " + nb2.mantissa + "\n---------");
+
+    let res = "";
     let carry = 0;
-    let sum = "";
-    for (let i = adjustedMantissa1.length - 1; i >= 0; i--) {
-        const bit1 = parseInt(adjustedMantissa1[i]);
-        const bit2 = parseInt(adjustedMantissa2[i]);
-        const bitSum = bit1 + bit2 + carry;
-        sum = (bitSum % 2) + sum;
-        carry = bitSum >= 2 ? 1 : 0;
+    // On parcourt les chiffres de droite à gauche et on ajoute les chiffres avec la retenue
+    for (let i = nb1.mantissa.length - 1; i >= 0; i--) {
+        const sum = parseInt(nb1.mantissa[i]) + parseInt(nb2.mantissa[i]) + carry;
+        res = (sum % 2).toString() + res;
+        carry = Math.floor(sum / 2);
     }
+    // Si on a une retenue à la fin, on l'ajoute au résultat
+    /*if (carry > 0) {
+        res = carry.toString() + res;
+        res.slice(0, -1);
+    }*/
+    console.log("AFTER ADD (result) : " + res);
 
     // Normalize the result if necessary
-    if (carry === 1) {
-        sum = "1" + sum;
+    if (carry == 1) {
+        res = "1" + res;
+        console.log("CARRY");
         largerExponent = (parseInt(largerExponent, 2) + 1).toString(2).padStart(length.bitsForExponent, "0");
     }
 
     // Construct the result
-    const resultSign = sum[0] === '1' ? '1' : '0'; //FAUX
+    const resultSign = nb1.sign;
     const resultExponent = largerExponent;
-    const resultMantissa = sum;
+    const resultMantissa = res;
 
-    // Construct the final result
-    const result = resultSign + resultExponent + resultMantissa;
+    const result = resultSign + " " + resultExponent + " " + resultMantissa;
+    const decodeResult = decode(result, nb1.bias);
 
     // Update HTML output
-    let outputA = "<table border='1'><tr><th>Signe</th><th>Exposant</th><th>Mantisse</th><th>Nombre binaire</th></tr>";
-    outputA += "<tr><td>" + resultSign + "</td><td>" + resultExponent + "</td><td>" + resultMantissa + "</td><td>" + result + "</td></tr>";
+    let outputA = "<table border='1'><tr><th>Signe</th><th>Exposant</th><th>Mantisse</th><th>Float</th></tr>";
+    outputA += "<tr><td>" + resultSign + "</td><td>" + resultExponent + "</td><td>" + resultMantissa + "</td><td>" + decodeResult + "</td></tr>";
     outputA += "</table>";
     document.getElementById("outputAdd").innerHTML = outputA;
 
