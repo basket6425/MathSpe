@@ -1,121 +1,177 @@
+// Function to calculate the number of bits needed for exponent and mantissa based on total bits
 function calculateNbBitsForExponentAndMantissa(totalBits) {
-  const bitsForSign = 1;
-  let bitsForExponent, bitsForMantissa;
+    const bitsForSign = 1;
+    let bitsForExponent, bitsForMantissa;
+  
+    bitsForExponent = Math.round(Math.pow((Math.log2(totalBits) - 1), 3/2)); //https://stackoverflow.com/questions/62631242/is-there-a-formula-to-find-the-numbers-of-bits-for-either-exponent-or-significan/69251896#69251896
+    
+    bitsForMantissa = totalBits - bitsForExponent - bitsForSign;
+  
+    return { bitsForExponent, bitsForMantissa };
+  }
 
-  //bitsForExponent = (totalBits >= 32) ? round(4 * Math.log2(totalBits)) - 13 : 3*Math.log2(totalBits)-7;
-
-  bitsForExponent = Math.round(Math.pow((Math.log2(totalBits) - 1), 3/2)); //https://stackoverflow.com/questions/62631242/is-there-a-formula-to-find-the-numbers-of-bits-for-either-exponent-or-significan/69251896#69251896
-
-  console.log(bitsForExponent);
-  // if(totalBits > 32) {
-  //   bitsForExponent = Math.round(4 * Math.log2(totalBits)) - 13;
-  // } else {
-  //   bitsForExponent = Math.round(3 * Math.log2(totalBits)) - 7; //https://stackoverflow.com/questions/50594009/relationships-between-128-64-and-32-bit-ieee-754-floating-point-numbers
-  // }
-
-  // if (totalBits <= 16) {
-  //     bitsForExponent = 5;
-  // } else if (totalBits <= 35) {
-  //     bitsForExponent = 8;
-  // } else {
-  //     bitsForExponent = Math.round(4 * Math.log2(totalBits)) - 13; //https://en.wikipedia.org/wiki/IEEE_754#Binary
-  // }
-
-  bitsForMantissa = totalBits - bitsForExponent - bitsForSign;
-
-  return { bitsForExponent, bitsForMantissa };
-}
-
+// Function to encode a float number into binary format
 function encode(floatNum, mantissaDigits, exponentDigits) {
-  const sign = floatNum < 0 ? 1 : 0;
-  floatNum = Math.abs(floatNum);
-  const exponent = Math.floor(Math.log2(floatNum));
-  const bias = Math.pow(2, exponentDigits-1)-1;
-  let mantissa = floatNum / Math.pow(2, exponent) - 1;
-  console.log(exponentDigits);
-  let exponentBinary = (exponent + bias).toString(2).padStart(exponentDigits, '0');
+    // Determine sign bit
+    const sign = floatNum < 0 ? 1 : 0;
+    floatNum = Math.abs(floatNum);
 
-  let mantissaBinary = "";
-  for (let i = 0; i < mantissaDigits; i++) {
-      mantissa *= 2;
-      if (mantissa >= 1) {
-          mantissaBinary += "1";
-          mantissa -= 1;
-      } else {
-          mantissaBinary += "0";
-      }
-  }
+    const exponent = Math.floor(Math.log2(floatNum));
+    const bias = Math.pow(2, exponentDigits - 1) - 1;
+    let mantissa = floatNum / Math.pow(2, exponent) - 1;
 
-  mantissaBinary = mantissaBinary.padEnd(mantissaDigits, '0');
+    // Convert exponent to binary format
+    let exponentBinary = (exponent + bias).toString(2).padStart(exponentDigits, '0');
 
-  let binaryNumber = sign.toString() + " " + exponentBinary + " " + mantissaBinary;
+    // Convert mantissa to binary format
+    let mantissaBinary = "";
+    for (let i = 0; i < mantissaDigits; i++) {
+        mantissa *= 2;
+        if (mantissa >= 1) {
+            mantissaBinary += "1";
+            mantissa -= 1;
+        } else {
+            mantissaBinary += "0";
+        }
+    }
 
-  return { sign, mantissaBinary, exponentBinary, binaryNumber, bias };
+    // Pad mantissa to specified number of digits
+    mantissaBinary = mantissaBinary.padEnd(mantissaDigits, '0');
+
+    // Combine sign, exponent, and mantissa into binary number
+    let binaryNumber = sign.toString() + " " + exponentBinary + " " + mantissaBinary;
+
+    return { sign, mantissaBinary, exponentBinary, binaryNumber, bias };
 }
 
-function decode(binaryString, bias) {
-  const components = binaryString.split(' ');
+// Function to convert a float number to binary with specified total bits
+function floatToBinary(inputValue, totalBits) {
+    const { bitsForExponent, bitsForMantissa } = calculateNbBitsForExponentAndMantissa(totalBits);
+    const { sign, mantissaBinary, exponentBinary, binaryNumber, bias } = encode(inputValue, bitsForMantissa, bitsForExponent);
 
-  const sign = parseInt(components[0], 2);
-  const exponentBinary = components[1];
-  const mantissaBinary = components[2];
-
-  const exponent = parseInt(exponentBinary, 2) - bias;
-
-  let mantissa = 1;
-  for (let i = 0; i < mantissaBinary.length; i++) {
-      mantissa += parseInt(mantissaBinary[i], 2) * Math.pow(2, -(i + 1));
-  }
-
-  const floatNum = sign === 0 ? mantissa * Math.pow(2, exponent) : -mantissa * Math.pow(2, exponent);
-
-  return floatNum;
+    return {
+        sign,
+        exponent: exponentBinary,
+        mantissa: mantissaBinary,
+        binary: binaryNumber,
+        bias
+    };
 }
 
+function binaryToFloat(binaryString, bias) {
+    // Split the binary string into its components: sign, exponent, and mantissa
+    const components = binaryString.split(' ');
 
-function convertToBinary(inputValue, totalBits) {
-  const { bitsForExponent, bitsForMantissa } = calculateNbBitsForExponentAndMantissa(totalBits);
-  const { sign, mantissaBinary, exponentBinary, binaryNumber, bias } = encode(inputValue, bitsForMantissa, bitsForExponent);
+    const sign = parseInt(components[0], 2);
+    const exponentBinary = components[1];
+    const mantissaBinary = components[2];
 
-  return {
-      sign,
-      exponent: exponentBinary,
-      mantissa: mantissaBinary,
-      binary: binaryNumber,
-      bias
-  };
+    const exponent = parseInt(exponentBinary, 2) - bias;
+
+    // Initialize the mantissa to 1 (implicit bit)
+    let mantissa = 1;
+
+    // Iterate over each bit in the mantissa and calculate its contribution to the float number
+    for (let i = 0; i < mantissaBinary.length; i++) {
+        mantissa += parseInt(mantissaBinary[i], 2) * Math.pow(2, -(i + 1));
+    }
+
+    // Calculate the float number by multiplying the mantissa by 2 raised to the exponent
+    const floatNum = sign === 0 ? mantissa * Math.pow(2, exponent) : -mantissa * Math.pow(2, exponent);
+
+    return floatNum;
 }
 
-function displayBinaryResult(result1, result2) {
-  let outputTable = "<table border='1'><tr><th>Signe</th><th>Exposant</th><th>Mantisse</th><th>Nombre binaire</th></tr>";
-  outputTable += "<tr><td>" + result1.sign + "</td><td>" + result1.exponent + "</td><td>" + result1.mantissa + "</td><td>" + result1.binary + "</td></tr>";
-  outputTable += "<tr><td>" + result2.sign + "</td><td>" + result2.exponent + "</td><td>" + result2.mantissa + "</td><td>" + result2.binary + "</td></tr>";
-  outputTable += "</table>";
-  document.getElementById("outputTable").innerHTML = outputTable;
+function displayBinaryResult(result, output) {
+    console.log(result);
+    let outputTable = "<table border='1'><tr><th>Signe</th><th>Exposant</th><th>Mantisse</th><th>Nombre binaire</th></tr>";
+    outputTable += "<tr><td>" + result.sign + "</td><td>" + result.exponent + "</td><td>" + result.mantissa + "</td><td>" + result.binary + "</td></tr>";
+    outputTable += "</table>";
+    document.getElementById(output).innerHTML = "<br>"+outputTable;
 }
 
-function displayFloatResult(floatResult1, floatResult2) {
-  document.getElementById("outputFloat").innerText = "X flottant décodé : " + floatResult1 + "\nY flottant décodé : " + floatResult2;
+function displayFloatResult(floatResult, output, name) {
+    document.getElementById(output).innerHTML = "<br>" + name + " flottant décodé : " + floatResult
 }
 
-function convertInputToBinary() {
-  const inputValue1 = parseFloat(document.getElementById("number1Input").value);
-  const inputValue2 = parseFloat(document.getElementById("number2Input").value);
-  const totalBits = parseInt(document.getElementById("bitsInput").value);
+// Function to create binary (checkboxes) inputs dynamically based on total bits
+function createBinaryInputs() {
+    const totalBits = parseInt(document.getElementById("bitsInput").value);
+    const binaryInputSection = document.getElementById("binaryInputSection");
+    binaryInputSection.innerHTML = "";
 
-  if (totalBits <= 0) {
-      alert("Le nombre de bits doit être supérieur à zéro.");
-      return;
-  }
+    let binaryInputDisplay = "";
 
-  const binaryResult1 = convertToBinary(inputValue1, totalBits);
-  const floatResult1 = decode(binaryResult1.binary.toString(), binaryResult1.bias);
-  const binaryResult2 = convertToBinary(inputValue2, totalBits);
-  const floatResult2 = decode(binaryResult2.binary.toString(), binaryResult2.bias);
+    // Loop to create checkboxes for each bit
+    for (let i = 0; i < totalBits; i++) {
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = "bit" + i;
+        checkbox.addEventListener("change", updateBinaryDisplay);
+        binaryInputSection.appendChild(checkbox);
 
-  displayFloatResult(floatResult1, floatResult2);
-  displayBinaryResult(binaryResult1, binaryResult2);
+        binaryInputDisplay += "0";
+    }
+
+    const binaryDisplayElement = document.createElement("div");
+    binaryDisplayElement.id = "binaryDisplay";
+    binaryDisplayElement.innerHTML = "Nombre binaire : " + binaryInputDisplay;
+    binaryInputSection.appendChild(binaryDisplayElement);
 }
+
+// Function to update the binary display dynamically
+function updateBinaryDisplay() {
+    let binaryInputDisplay = "";
+
+    const totalBits = parseInt(document.getElementById("bitsInput").value);
+    const { bitsForExponent, bitsForMantissa } = calculateNbBitsForExponentAndMantissa(totalBits);
+
+    for (let i = 0; i < totalBits; i++) {
+        const checkbox = document.getElementById("bit" + i);
+        if (i == 1 || i == 1 + bitsForExponent)
+            binaryInputDisplay += " ";
+        binaryInputDisplay += checkbox.checked ? "1" : "0";
+    }
+
+    document.getElementById("binaryDisplay").innerHTML = "Nombre binaire : " + binaryInputDisplay;
+}
+
+// function called by the first conversion button
+function conversionFloatToBinary() {
+    const inputValue = parseFloat(document.getElementById("numberXInput").value);
+    const totalBits = parseInt(document.getElementById("bitsInput").value);
+
+    if (totalBits <= 0) {
+        alert("Le nombre de bits doit être supérieur à zéro.");
+        return;
+    }
+        let binaryResult = 0;
+        let floatResult = 0;
+
+    if (inputValue) {
+        binaryResult = floatToBinary(inputValue, totalBits);
+        floatResult = binaryToFloat(binaryResult.binary.toString(), binaryResult.bias);
+    }
+
+    displayFloatResult(floatResult, "outputFloatX", "X");
+    displayBinaryResult(binaryResult, "outputBinaryX");
+}
+
+// function called by the second conversion button
+function conversionBinaryToFloat() {
+    const totalBits = parseInt(document.getElementById("bitsInput").value);
+
+    const binaryInput = document.getElementById("binaryDisplay").textContent.slice(-(totalBits+2));
+    console.log(binaryInput);
+
+    const { bitsForExponent, bitsForMantissa } = calculateNbBitsForExponentAndMantissa(totalBits);
+
+    const bias = Math.pow(2, bitsForExponent - 1) - 1;
+    const floatResult = binaryToFloat(binaryInput, bias);
+
+    document.getElementById("outputFloatFromBinary").innerHTML = "<br>Nombre flottant décodé : " + floatResult;
+}
+
 
 // Function to perform two's complement for binary string
 function twosComplement(mantissa) {
@@ -137,16 +193,16 @@ function twosComplement(mantissa) {
 }
 
 function add() {
-    const inputValue1 = parseFloat(document.getElementById("number1Input").value);
-    const inputValue2 = parseFloat(document.getElementById("number2Input").value);
+    const inputValue1 = parseFloat(document.getElementById("numberXInput").value);
+    const inputValue2 = parseFloat(document.getElementById("numberYInput").value);
     const totalBits = parseInt(document.getElementById("bitsInput").value);
 
     // Calculate the length for exponent and mantissa
     const length = calculateNbBitsForExponentAndMantissa(totalBits);
 
     // Convert input values to binary representation
-    const nb1 = convertToBinary(inputValue1, totalBits);
-    const nb2 = convertToBinary(inputValue2, totalBits);
+    const nb1 = floatToBinary(inputValue1, totalBits);
+    const nb2 = floatToBinary(inputValue2, totalBits);
 
     // Check if nb1 or nb2 is equal to 0
     if (inputValue1 === 0){
@@ -223,13 +279,18 @@ function add() {
     const resultMantissa = res;
 
     const result = resultSign + " " + resultExponent + " " + resultMantissa;
-    const decodeResult = decode(result, nb1.bias);
+    const decodeResult = binaryToFloat(result, nb1.bias);
+    
+    const binaryResult = {
+        sign: resultSign,
+        exponent: resultExponent,
+        mantissa: resultMantissa,
+        binary: result
+    };
+    
+    console.log("result : " + decodeResult);
 
-    // Update HTML output
-    let outputA = "<table border='1'><tr><th>Signe</th><th>Exposant</th><th>Mantisse</th><th>Float</th></tr>";
-    outputA += "<tr><td>" + resultSign + "</td><td>" + resultExponent + "</td><td>" + resultMantissa + "</td><td>" + decodeResult + "</td></tr>";
-    outputA += "</table>";
-    document.getElementById("outputAdd").innerHTML = outputA;
+    displayBinaryResult(binaryResult, "outputBinaryAdd");
+    displayFloatResult(decodeResult, "outputFloatAdd", "Résultat")
 
-    return result;
 }

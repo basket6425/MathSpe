@@ -5,22 +5,96 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laboratoire 1</title>
 </head>
-<body>
+<body onload="createBinaryInputs()">
     <h1>Laboratoire 1</h1>
-    <label for="number1Input">Entrez la valeur X :</label>
-    <input type="number" id="number1Input" step="any">
-    <label for="number2Input">Entrez la valeur Y :</label>
-    <input type="number" id="number2Input" step="any">
     <label for="bitsInput">Nombre de bits pour le flottant :</label>
-    <input type="number" id="bitsInput" min="1" value="32">
-    <button onclick="convertInputToBinary()">Convertir</button>
-    <button onclick="add()">Additionner</button>
+    <input type="number" id="bitsInput" min="1" value="32" onchange="createBinaryInputs()">
+    <hr>
+    <h3>Conversion décimal en binaire</h3>
+    <label for="numberXInput">Entrez la valeur X :</label>
+    <input type="number" id="numberXInput" step="any">
+    <button onclick="conversionFloatToBinary()">Convertir</button>
+    <div id="outputBinaryX"></div>
+    <div id="outputFloatX"></div>
+    <hr>
+    <h3>Conversion binaire en décimal</h3>
+    <div id="binaryInputSection"></div>
     <br>
-    <div id="outputTable"></div>
+    <button onclick="conversionBinaryToFloat()">Convertir</button>
     <br>
-    <div id="outputFloat"></div>
+    <div id="outputFloatFromBinary"></div>
+    <hr>
+    <h3>Opérations</h3>
+    <label for="numberYInput">Entrez la valeur Y :</label>
+    <input type="number" id="numberYInput" step="any">
     <br>
-    <div id="outputAdd"></div>
+    <button onclick="add()">Additionner ( X + Y )</button>
+    <div id="outputBinaryAdd"></div>
+    <div id="outputFloatAdd"></div>
+    <hr>
+    <article>
+        <h2>
+            Contexte
+        </h2>
+        <p>
+            Le laboratoire 1 traite l'implémentation d'un type de données flottant <br>
+            en utilisant la norme IEEE STD 754-1985. Il nous a donc fallut des fonctions <br>
+            pour encoder un nombre réel en un tableau binaire qui se compose de l'exposant, <br>
+            le signe et la mantisse sur un nombre de bits total variable. <br>
+    
+            Les autres objectifs étaient la mise en place des telles que l'addition, <br>
+            la soustraction et la multiplication.<br>
+        </p>
+    </article>
+
+    <article>
+        <h2>
+            Méthode
+        </h2>
+        <p>
+            Dans un premier temps on détermine la quantité de bits nécessaire pour représenter l'exposant et la mantisse en fonction du nombre total de bits spécifié. <br>
+            La quantité de bits nécessaire à l’exposant est calculé à l’aide d’une formule trouvé lors de diverse recherches, <br>
+            en effet nous avons trouvé différentes solutions afin de calculer ce nombre de bits <br>
+            pour l’exposant et nous avons choisi cette formule : round( (log2(total_bits) - 1)^(3/2) ) trouvé dans <a href="https://stackoverflow.com/questions/62631242/is-there-a-formula-to-find-the-numbers-of-bits-for-either-exponent-or-significan/62632260#62632260">cette page Stack Overflow.</a> <br>
+            <br>
+            Ensuite, nous avons la fonction encodage qui s’occupe de déterminer le signe, de calculer l’exposant, le décalage et la mantisse. <br>
+            L’exposant est ensuite converti en binaire sur la base du décalage et la mantisse est convertit à l’aide d’une boucle.<br>
+            <br>
+            Le décodage se fait depuis une chaîne de caractères représentant le nombre flottant en binaire avec un espace entre le signe, l’exposant et la mantisse. <br>
+            Ce dernier permet de récupérer nos 3 éléments à l’aide d’un split et de construire nos différents éléments à l’aide de la méthode parseInt, <br>
+            l’exposant est calculé à l’aide du décalage, tandis que la mantisse est calculée à l’aide d’une boucle. <br>
+            Ces différents éléments sont ensuite utilisés pour construire le nombre flottant. <br>
+            <br>
+            L’encodage et le décodage sont ensuite utilisé pour visualiser la conversion entre les nombres flottants et leur représentation binaires.<br>
+            <br>
+
+            L'addition en virgule flottante est un processus qui requiert plusieurs étapes pour obtenir le resultat.<br>
+            Tout d'abord, il est essentiel de vérifier si l'un des deux nombres est nul. <br>
+            Si tel est le cas, le résultat de l'addition est simplement l'autre nombre.<br>
+            <br>
+            Ensuite, pour aligner les deux nombres pour l'addition, la première étape consiste à déterminer le plus grand des deux exposants. <br>
+            Ensuite, il faut ajuster les exposants des deux nombres en décalant (shiftant) la mantisse du nombre <br>
+            avec le plus petit exposant vers la droite jusqu'à ce que les exposants soient égaux. <br>
+            Ce processus d'alignement entraîne une perte de précision sur le nombre avec le plus petit exposant.<br>
+            <br>
+            Si l'un des nombres est négatif, il est nécessaire de convertir son représentant en complément à deux. <br>
+            Cette étape est cruciale pour la soustraction, qui est en fait une addition avec un nombre négatif.<br>
+            Après l'alignement des exposants et la gestion des nombres négatifs, <br>
+            les mantisses des deux nombres peuvent être additionnées pour obtenir le résultat brut de l'addition.<br>
+            <br>
+            Il est important de prendre en compte la possibilité d'un carry lors de l'addition des mantisses, <br>
+            en particulier lorsque les nombres sont très proches l'un de l'autre. <br>
+            Si un carry se produit, le résultat final doit être ajusté en conséquence.<br> 
+            Cela implique un décalage (shift) de la mantisse vers la droite, ce qui entraîne une autre perte de précision.<br>
+            <br>
+            Enfin, une fois que l'addition des mantisses est terminée, le résultat final est ajusté en fonction des signes des nombres d'origine. <br>
+            Si nécessaire, le résultat est négatif. <br>
+            Ensuite, il est affiché et décodé pour être représenté correctement en virgule flottante.<br>
+
+
+        </p>
+    </article>
+
     <script src="script.js"></script>
 </body>
 </html>
