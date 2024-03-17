@@ -192,7 +192,8 @@ function twosComplement(mantissa) {
     return result;
 }
 
-function add() {
+// Retrieve the numbers and convert them for the operations
+function getNumbers(mode){
     const inputValue1 = parseFloat(document.getElementById("numberXInput").value);
     const inputValue2 = parseFloat(document.getElementById("numberYInput").value);
     const totalBits = parseInt(document.getElementById("bitsInput").value);
@@ -214,6 +215,14 @@ function add() {
         return nb1;
     }
 
+    if (mode == "add"){
+        add(nb1,nb2);
+    } else if (mode == "sub") {
+        sub(nb1, nb2);
+    }
+}
+
+function add(nb1, nb2) {
     // Determine the larger exponent among the two numbers
     let largerExponent = parseInt(nb1.exponent, 2) >= parseInt(nb2.exponent, 2) ? nb1.exponent : nb2.exponent;
     let smallerExponent = largerExponent === nb1.exponent ? nb2.exponent : nb1.exponent;
@@ -253,17 +262,13 @@ function add() {
 
     let res = "";
     let carry = 0;
-    // On parcourt les chiffres de droite à gauche et on ajoute les chiffres avec la retenue
+    // We iterate through the digits from right to left and add the digits along with the carry
     for (let i = nb1.mantissa.length - 1; i >= 0; i--) {
         const sum = parseInt(nb1.mantissa[i]) + parseInt(nb2.mantissa[i]) + carry;
         res = (sum % 2).toString() + res;
         carry = Math.floor(sum / 2);
     }
-    // Si on a une retenue à la fin, on l'ajoute au résultat
-    /*if (carry > 0) {
-        res = carry.toString() + res;
-        res.slice(0, -1);
-    }*/
+
     console.log("AFTER ADD (result) : " + res);
 
     // Normalize the result if necessary
@@ -293,4 +298,10 @@ function add() {
     displayBinaryResult(binaryResult, "outputBinaryAdd");
     displayFloatResult(decodeResult, "outputFloatAdd", "Résultat")
 
+}
+
+function sub(nb1, nb2) {
+    // Just change the sign and call add for substraction
+    nb2.sign = nb2.sign == "1" ? "0" : "1";
+    add(nb1, nb2)
 }

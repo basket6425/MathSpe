@@ -28,7 +28,8 @@
     <label for="numberYInput">Entrez la valeur Y :</label>
     <input type="number" id="numberYInput" step="any">
     <br>
-    <button onclick="add()">Additionner ( X + Y )</button>
+    <button onclick="getNumbers('add')">Additionner ( X + Y )</button>
+    <button onclick="getNumbers('sub')">Soustraire ( X + Y )</button>
     <div id="outputBinaryAdd"></div>
     <div id="outputFloatAdd"></div>
     <hr>
@@ -90,8 +91,28 @@
             Enfin, une fois que l'addition des mantisses est terminée, le résultat final est ajusté en fonction des signes des nombres d'origine. <br>
             Si nécessaire, le résultat est négatif. <br>
             Ensuite, il est affiché et décodé pour être représenté correctement en virgule flottante.<br>
+        </p>
 
+        <h2>
+            Résultats
+        </h2>
+        <p>
+            L'encodage et le décodage se font de manière correcte pour n'importe quelle taille mais il faut noter que pour un nombre trop petit des bits il y a des soucis (par exemple 0, 1, 2, 3).<br>
+            Ceci est plutôt normal car l'encodage de flottant doit contenir un minimum de bits pour le signe, l'exposant et la mantisse.<br>
 
+            En ce qui conserne l'addition, tout son principe à été implémenté :
+            <ul>
+                <li>Controle si un nombre vaut 0</li>
+                <li>Mise en commun des exposants selon le plus grand et décalage des mantisses</li>
+                <li>Modification du nombre pour son complément à 2 s'il est négatif</li>
+                <li>L'addition des 2 mantisses</li>
+                <li>L'ajout du potentiel carry</li>
+                <li>La mise en forme du réslutat</li>
+            </ul>
+            De même pour la soustraction, avec une étape suplémentaire qui consiste à changer le signe d'un des 2 nombres.
+
+            Malgré ça, l'addition et la soustraction produisent de mauvais résultats.
+            Il doit rester un problème de décalage et d'ajout de carry dans le programme malgré toutes nos tentatives.
         </p>
     </article>
 
