@@ -1,3 +1,10 @@
+/*
+Développé par Di Benedetto Lorenzo, Devanthéry Noa, Berthoud Simon et Annen Julien
+Equipe AN24_Labo1_EqA4
+Dans le cadre du laboratoire 1 du cours 2234.2 Mathématiques spécifiques II
+Version finale rendue le 17.03.2024
+*/
+
 // Function to calculate the number of bits needed for exponent and mantissa based on total bits
 function calculateNbBitsForExponentAndMantissa(totalBits) {
     const bitsForSign = 1;
