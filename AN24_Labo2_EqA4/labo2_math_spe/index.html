@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>AN2024_Labo2_Eq4</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script> <!-- Inclusion de la bibliothèque Plotly -->
+</head>
+<body>
+  <form id="param-form">
+    <label for="func">Fonction f(x) à résoudre:</label>
+    <input type="text" id="func" name="func" value="Math.sin(x) - x/13">
+    <span>(il faut mettre les formules JavaScript et non les formules mathématiques (utilisez la lib Math))</span><br><br>
+    <label for="x0">Valeur initiale de x:</label>
+    <input type="number" id="x0" name="x0" value="0.5"><br><br>
+    <label for="lambda">Paramètre lambda:</label>
+    <input type="number" id="lambda" name="lambda" value="0.1"><br><br>
+    <label for="epsilon">Critère d'arrêt:</label>
+    <input type="number" id="epsilon" name="epsilon" value="0.000001"><br><br>
+    <label for="maxIter">Nombre maximal d'itérations:</label>
+    <input type="number" id="maxIter" name="maxIter" value="10000"><br><br>
+    <button type="button" onclick="draw()">Résoudre</button>
+  </form>
+
+  <div id="plot"></div> <!-- Zone d'affichage du graphique -->
+  <script src="script.js"></script> <!-- Inclusion de votre fichier JavaScript -->
+  
+  <hr>
+
+    <h1>
+        Mini-rapport
+    </h1>
+    <h3>
+        Cours : Mathématique Spécifique<br>
+        Titre : Labo 2<br>
+        Date : 07.04.2024<br>
+        Nom d'équipe : Equipe 4<br>
+        Auteurs : Devanthery Noa, Di Benedetto Lorenzo, Annen Julien et Berthoud Simon.<br>
+    </h3>
+
+    <hr>
+
+    <article>
+        <h2>
+            Contexte
+        </h2>
+        <p>
+            Le but de cet exercice est d'implémenter une des trois méthodes vues en classe permettant de trouver toutes les solutions dans un intervalle donné (ici de -100 à 100). <br>
+            La méthode choisie est celle du "point fixe", qui consiste à résoudre des équations en trouvant les croisements entre les fonctions g(x) et y = x.<br>
+            Pour cela, on part d'une approximation initiale et on applique itérativement une formule qui ramène la valeur de la fonction à la valeur précédente, <br>
+            jusqu'à atteindre une précision souhaitée.<br>
+            Nous avons choisi cette méthode en raison de la facilité d'implémentation en programmation, <br>
+            ainsi que du fait qu'elle est largement utilisée en analyse numérique / calcul scientifique. <br>
+            Il existe donc plusieurs ressources disponibles en ligne pour la documentation.<br><br>
+            En ce qui concerne l'état de l'art, ces problèmes sont souvent résolus en utilisant des logiciels mathématiques tels que MATLAB, <br>
+            ou des bibliothèques mathématiques spécifiques au langage souhaité (<a href="https://www.codesansar.com/numerical-methods/fixed-point-iteration-python-program-output.htm">exemple</a>).<br>
+        </p>                
+    </article>
+
+    <hr>
+	
+	<article>
+        <h2>
+            Méthode
+        </h2>
+        <p>
+            Lorsque l'utilisateur presse la touche "Résoudre", la méthode draw() est appelée. <br>
+            Elle commence par parser les paramètres de l'utilisateur, notamment la fonction f(x) initiale (convertie en chaîne de caractères), <br>
+            ainsi que x0, λ, le critère d'arrêt et le nombre maximum d'itérations.<br><br>
+            Ensuite, on calcule les coordonnées des fonctions y = x, f(x) et g(x) avec la méthode getDrawFunc().<br>
+            Le point fixe est calculé en déterminant les itérations successives de la fonction g jusqu'à ce que  <br>
+            la valeur absolue de f(x) soit inférieure à epsilon ou que le nombre maximum d’itérations soit atteint (indiquant une divergence éventuelle).<br><br>
+            Suite à cela, la fonction pointFixe() renvoie un objet contenant la racine trouvée, le nombre d’itérations effectuées et <br>
+            les coordonnées des points calculés pendant l’exécution de l’algorithme.<br>
+            Finalement, on définit une structure pour chaque courbe et on dessine le tout avec la bibliothèque Plotly.<br>
+        </p>        
+    </article>
+
+    <hr>
+	
+	<article>
+        <h2>
+            Résultats et discussions
+        </h2>
+        <p>
+            Le programme réalisé affiche les courbes y = x, f(x) et g(x) = x + λf(x) ainsi que la progression de la racine.<br>
+            Aucun problème particulier n'a été rencontré lors de la réalisation.<br>
+            Cependant, lorsque l'on affiche une courbe présentant une discontinuité, les deux points discontinus sont reliés, ce qui est un comportement indésirable.<br>
+        </p>        
+    </article>
+
+    <hr>
+
+    <article>
+        <h2>
+            Conclusion
+        </h2>
+        <p>
+            L'implémentation de la méthode "point fixe" a été réalisée, et l'on peut observer les racines calculées.<br>
+            De plus, l'utilisateur est libre de paramétrer sa fonction, notamment le λ demandé.<br><br>
+            
+            Actuellement, ce que l'on pourrait améliorer, c'est la gestion de la discontinuité. <br>
+            Il serait envisageable de remédier au problème mentionné dans la section précédente qui concerne les points discontinues reliés.<br>
+            Il serait également possible d'ajouter des options supplémentaires, telles que choisir la couleur d'une courbe ou exporter un graphe.<br>
+            À long terme, on pourrait aussi implémenter d'autres méthodes de résolution, telles que la méthode de la tangente ou "par dichotomie".<br>
+        </p>        
+    </article>
+</body>
+</html>
