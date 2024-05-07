@@ -1,27 +1,129 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html>
+  <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laboratoire 3</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <div class="container">
-        <div class="title">
-            <h1>Laboratoire 3</h1>
-            <h3>Lorenzo Di Benedetto, Noa Devanthéry, Julien Annen</h3>
-        </div>
-        <div class="experiment">
-            <input type="text" id="textInput" placeholder="...">
-            <div id="outputDiv"></div>
-        </div>
-    </div>
-    <div class="text">
-        <h2>Contextualisation</h2>
-        <h2>Méthodologie de développement</h2>
-        <h2>Conclusion et perspective</h3>
-    </div>
+    <title>Mon programme de méthode de Gauss</title>
     <script src="script.js"></script>
-</body>
+    <style>
+      table {
+        border-collapse: collapse;
+        margin: 10px;
+      }
+
+      table td {
+        border: 1px solid black;
+        padding: 5px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Méthode de Gauss</h1>
+    <p>Ce programme permet de résoudre des systèmes d'équations linéaires en utilisant la méthode de Gauss.</p>
+    <form>
+      <label for="file-input">Sélectionnez un fichier JSON :</label>
+      <select id="file-select">
+        <option value="matrices/matrice_400x400.json">Matrice 400x400</option>
+        <option value="matrices/matrice_avecPB_3x3_avec_A_a_0.json">Matrice avec PB 3x3 avec A=0</option>
+        <option value="matrices/matrice_avecPB_3x3_avec_SwapObligatoire.json">Matrice avec PB 3x3 avec Swap Obligatoire</option>
+      </select>
+      <input type="button" value="Lancer le programme" onclick="run()" required>
+    </form>
+    <div>
+      <h2>Matrice de base</h2>
+      <form>
+        <input type="button" value="Afficher la matrice" onclick="displayMatrix()">
+      </form>
+
+      <div id="matrix"></div>
+    </div>
+    <div>
+      <h2>Matrice finale</h2>
+      <form>
+        <input type="button" value="Afficher la matrice" onclick="displayMatrixAugmented()">
+      </form>
+
+      <div id="matrix-augmented"></div>
+    </div>
+
+    <div>
+      <h2>Résultats</h2>
+      <div id="time"></div>
+      <div id="det"></div>
+      <div id="result"></div>
+    </div>
+    <h1>
+      Mini-rapport
+    </h1>
+    <h3>
+        Cours : Mathématique Spécifique<br>
+        Titre : Labo 3<br>
+        Date : 05.05.2024<br>
+        Nom d'équipe : Equipe 4A<br>
+        Auteurs : Devanthéry Noa, Di Benedetto Lorenzo, Annen Julien & Berthoud Simon.<br>
+    </h3>
+
+    <hr>
+
+    <article>
+        <h2>
+            Contexte
+        </h2>
+        <p>
+            L'objectif de ce laboratoire est d'implémenter la méthode de Gauss vue en classe pour résoudre des systèmes d'équations matricielles. <br> 
+            Ce laboratoire est aussi en "concurance" avec les autres groupes en terme de temps de calcul. <br>
+            Pour atteindre l'objectif, une série d'opérations élémentaires sera appliquée à chaque ligne afin de transformer la matrice en une forme échelonnée réduite. <br> 
+            Les données nécessaires seront stockées dans quatre fichiers JSON au format DimN, situés dans un sous-dossier "matrices". <br>
+        </p>
+    </article>
+
+    <hr>
+
+    <article>
+      <h2>
+          Méthode
+      </h2>
+      <p>
+        Pour commencer, il est important de lancer ce programme sur un serveur web local, sinon il ne trouvera pas les fichiers dû au CORS et au "fetch json". <br>
+        Lorsque le programme démarre, il commence par vérifier si le fichier spécifié en entrée existe, puis il en récupère les données. <br> 
+        Une fois la matrice du fichier JSON récupérée, on construit la matrice augmentée avec notre matice A et le vecteur B via la formule AX = B. <br>
+        Ensuite, on applique la méthode de Gauss, qui consiste à rechercher le pivot maximum dans la colonne actuelle et échanger les lignes pour le placer en haut. <br> 
+        Les éléments sous le pivot sont ensuite éliminés en utilisant des opérations élémentaires sur les lignes. <br>
+        Après cela, le système est résolu en remontant à partir de la dernière ligne et la solution est stockée dans un tableau appelé “solution”.<br> 
+        Le déterminant de la matrice est aussi calculé, en multipliant la diagonale de la matrice augmentée. <br>
+        Si des échanges de lignes ont été effectués, on inverse le signe du déterminant. <br>
+        Ensuite, si le déterminant de la matrice n’est pas égal à zéro, la solution est affichée. <br>
+        Sinon, un message indiquant que le système admet soit aucune solution, soit une infinité de solutions est affiché.<br>
+        Pour terminer, le code vérifie si les valeurs trouvées sont correctes en utilisant la fonction "checkResult" avec la tolérance fournie.
+      </p>
+    </article>
+
+    <hr>
+
+    <article>
+      <h2>
+          Resultats et discussions
+      </h2>
+      <p>
+          Le programme affiche les solutions correctes avec une tolérance de 0.0001 à la ligne et la matrice de base et la matrice final pour pouvoir les comparer.<br>
+          On affiche aussi le temps mis pour faire l'oprération.<br>
+          Nous n'avons pas rencontré de problème majeurs durant l'implémentation du laboratoire.<br>
+      </p>
+    </article>
+
+  <hr>
+
+    <article>
+      <h2>
+          Conclusion
+      </h2>
+      <p>
+        Le laboratoire 3 a été réalisé avec succès sans problèmes majeurs, en utilisant la méthode de Gauss pour résoudre des systèmes d'équations matricielles. 
+        L'algorithme a été réalisé afin d'optimiser le temps de calcul pour être en compétition avec les autres groupes.<br>
+        Les résultats incluent les solutions correctes avec une tolérance spécifiée, 
+        matrices de départ et finales afin de les comparer et le temps d'execution.<br> 
+        Ce laboratoire 3 a bien entendu aussi permis de bien comprendre le chapitre sur les systèmes linéaires.<br>
+      </p>
+    </article>
+  </body>
 </html>
