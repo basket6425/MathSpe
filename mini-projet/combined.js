@@ -40,9 +40,6 @@ function draw() {
     for (let point of points) {
       path.addPoint(point.x, point.y);
     }
-    if (points.length > 1) {
-      path.addPoint(points[0].x, points[0].y); // Close the loop
-    }
     path.display();
   }
 
@@ -134,47 +131,18 @@ class Vehicle {
   }
 
   follow(path) {
-    let predict = this.velocity.copy();
-    predict.normalize();
-    predict.mult(10); // Shorter prediction distance
-    let future = p5.Vector.add(this.position, predict);
+    let target = path.points[this.currentPoint];
+    let distance = p5.Vector.dist(this.position, target);
 
-    let target = null;
-    let worldRecord = Infinity;
-
-    for (let i = 0; i < path.points.length - 1; i++) {
-      let a = path.points[i];
-      let b = path.points[i + 1];
-      let normalPoint = this.getNormalPoint(future, a, b);
-
-      if (normalPoint.x < min(a.x, b.x) || normalPoint.x > max(a.x, b.x) || 
-          normalPoint.y < min(a.y, b.y) || normalPoint.y > max(a.y, b.y)) {
-        normalPoint = b.copy();
+    if (distance < path.radius) {
+      this.currentPoint++;
+      if (this.currentPoint >= path.points.length) {
+        this.currentPoint = 0; // Loop back to the start of the path
       }
-
-      let distance = p5.Vector.dist(future, normalPoint);
-      if (distance < worldRecord) {
-        worldRecord = distance;
-        target = normalPoint.copy();
-        let dir = p5.Vector.sub(b, a);
-        dir.setMag(10); // Shorter lookahead distance
-        target.add(dir);
-      }
+      target = path.points[this.currentPoint];
     }
 
-    if (worldRecord > path.radius) {
-      this.seek(target);
-    } else {
-      this.velocity.setMag(this.maxspeed); // Maintain speed on the path
-    }
-  }
-
-  getNormalPoint(p, a, b) {
-    let ap = p5.Vector.sub(p, a);
-    let ab = p5.Vector.sub(b, a);
-    ab.normalize();
-    ab.mult(ap.dot(ab));
-    return p5.Vector.add(a, ab);
+    this.seek(target);
   }
 
   seek(target) {
