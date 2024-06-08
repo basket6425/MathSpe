@@ -4,6 +4,13 @@ let points = [];
 let drawingAreaWidth = 600;
 let vehicle;
 let followPath = false;
+let showTrail = false;
+
+// Chronometer variables
+let startTime;
+let currentTime;
+let bestTime;
+let lapTime;
 
 function setup() {
   createCanvas(800, 400);
@@ -20,7 +27,17 @@ function setup() {
   startVehicleButton.position(drawingAreaWidth + 20, 70);
   startVehicleButton.mousePressed(startVehicle);
 
+  let toggleTrailButton = createButton('Toggle Trail');
+  toggleTrailButton.position(drawingAreaWidth + 20, 100);
+  toggleTrailButton.mousePressed(toggleTrail);
+
   vehicle = new Vehicle(width / 2, height / 2);
+
+  // Initialize chronometer variables
+  startTime = 0;
+  currentTime = 0;
+  bestTime = null;
+  lapTime = 0;
 }
 
 function draw() {
@@ -45,10 +62,38 @@ function draw() {
 
   if (followPath && path && path.points.length > 0) {
     vehicle.follow(path);
+    fill(0);
+    textSize(16);
+    text("Current Speed: " + vehicle.maxspeed, drawingAreaWidth + 20, 150);
   }
 
   vehicle.update();
+  vehicle.leaveTrail(); // Leave a trail
   vehicle.display();
+
+  // Draw the trail only if showTrail is true
+  if (showTrail) {
+    for (let i = 0; i < vehicle.trail.length; i++) {
+      let pos = vehicle.trail[i];
+      fill(0, 255, 255, 255); // Light blue with transparency
+      noStroke();
+      ellipse(pos.x, pos.y, 5, 5); // Smaller dots for the trail
+    }
+  }
+
+  // Update the current time and lap time
+  if (followPath) {
+    currentTime = millis();
+    lapTime = (currentTime - startTime) / 1000; // Convert milliseconds to seconds
+  }
+
+  // Display current lap time and best lap time
+  fill(0);
+  textSize(16);
+  text("Current Time: " + lapTime.toFixed(2) + " s", drawingAreaWidth + 20, 170);
+  if (bestTime !== null) {
+    text("Best Time: " + bestTime.toFixed(2) + " s", drawingAreaWidth + 20, 190);
+  }
 }
 
 function mousePressed() {
@@ -70,6 +115,9 @@ function clearPath() {
   followPath = false;
   points = [];
   vehicle = new Vehicle(width / 2, height / 2); // Reset vehicle position
+  startTime = 0; // Reset start time
+  currentTime = 0;
+  lapTime = 0;
 }
 
 function startVehicle() {
@@ -78,7 +126,12 @@ function startVehicle() {
     vehicle.velocity = createVector(0, 2); // Initial velocity to start movement
     vehicle.currentPoint = 0;
     followPath = true;
+    startTime = millis(); // Start the chronometer
   }
+}
+
+function toggleTrail() {
+  showTrail = !showTrail; // Toggle the showTrail variable
 }
 
 class Path {
@@ -115,12 +168,13 @@ class Path {
 class Vehicle {
   constructor(x, y) {
     this.position = createVector(x, y);
-    this.velocity = createVector(0, 0); // Initially stationary
+    this.velocity = createVector(0, 0);
     this.acceleration = createVector(0, 0);
     this.r = 6;
-    this.maxspeed = 2; // Reduce max speed
-    this.maxforce = 0.2; // Increase max force
+    this.maxspeed = 2;
+    this.maxforce = 0.2;
     this.currentPoint = 0;
+    this.trail = [];
   }
 
   update() {
@@ -141,13 +195,42 @@ class Vehicle {
     if (distance < path.radius) {
       this.currentPoint++;
       if (this.currentPoint >= path.points.length) {
-        this.currentPoint = 0; // Loop back to the start of the path
+        this.currentPoint = 0;
+
+        if (bestTime === null || lapTime < bestTime) {
+          bestTime = lapTime;
+        }
+
+        startTime = millis();
       }
       target = path.points[this.currentPoint];
     }
 
+    this.adjustSpeed(path);
     this.seek(target);
   }
+
+  adjustSpeed(path) {
+    let current = path.points[this.currentPoint];
+    let nextIndex = (this.currentPoint + 1) % path.points.length;
+    let next = path.points[nextIndex];
+
+    let directionCurrent = p5.Vector.sub(current, this.position);
+    let directionNext;
+
+    if (nextIndex === 0) {
+      // Le prochain point est le premier point du chemin, donc la direction est différente
+      directionNext = p5.Vector.sub(path.points[path.points.length - 2], current);
+    } else {
+      directionNext = p5.Vector.sub(next, current);
+    }
+
+    let angle = directionCurrent.angleBetween(directionNext);
+
+    let speedAdjustment = map(abs(angle), 0, PI, 4, 2);
+    this.maxspeed = speedAdjustment;
+  }
+
 
   seek(target) {
     let desired = p5.Vector.sub(target, this.position);
@@ -155,6 +238,13 @@ class Vehicle {
     let steer = p5.Vector.sub(desired, this.velocity);
     steer.limit(this.maxforce);
     this.applyForce(steer);
+  }
+
+  leaveTrail() {
+    this.trail.push(this.position.copy());
+    if (this.trail.length > 100) {
+      this.trail.splice(0, 1);
+    }
   }
 
   display() {
@@ -173,3 +263,4 @@ class Vehicle {
     pop();
   }
 }
+
