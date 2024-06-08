@@ -58,6 +58,10 @@ function mousePressed() {
 }
 
 function createPath() {
+  if (points.length > 1) {
+    // Add the first point at the end to close the path
+    points.push(points[0]);
+  }
   creatingPath = true;
 }
 
