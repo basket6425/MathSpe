@@ -62,6 +62,7 @@ function draw() {
 
   if (followPath && path && path.points.length > 0) {
     vehicle.follow(path);
+    vehicle.adjustSpeed(path);
     fill(0);
     textSize(16);
     text("Current Speed: " + vehicle.maxspeed, drawingAreaWidth + 20, 150);
@@ -227,9 +228,15 @@ class Vehicle {
 
     let angle = directionCurrent.angleBetween(directionNext);
 
+    // Distance jusqu'au prochain virage
+    let remainingDistance = p5.Vector.dist(this.position, path.points[nextIndex]);
+    
+    // Ajustement de la vitesse en fonction de l'angle et de la distance restante
     let speedAdjustment = map(abs(angle), 0, PI, 4, 2);
-    this.maxspeed = speedAdjustment;
-  }
+    let distanceAdjustment = map(remainingDistance, 0, width, 2, 4);
+
+    this.maxspeed = max(speedAdjustment, distanceAdjustment);
+}
 
 
   seek(target) {
